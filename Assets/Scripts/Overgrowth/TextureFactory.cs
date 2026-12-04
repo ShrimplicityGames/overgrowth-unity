@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace Overgrowth
@@ -42,16 +43,21 @@ namespace Overgrowth
 
         private static Color SampleStops((float, Color)[] stops, float v)
         {
-            if (v <= stops[0].Item1) return stops[0].Item2;
-            for (int i = 1; i < stops.Length; i++)
+            // Stops are authored top-first (position descending, 1.0 -> 0.0);
+            // the scan below needs them in ascending position order, otherwise
+            // v <= stops[0] is always true and the texture is a solid colour
+            // (the top stop). Sort ascending first.
+            var ordered = stops.OrderBy(s => s.Item1).ToArray();
+            if (v <= ordered[0].Item1) return ordered[0].Item2;
+            for (int i = 1; i < ordered.Length; i++)
             {
-                if (v <= stops[i].Item1)
+                if (v <= ordered[i].Item1)
                 {
-                    float t = (v - stops[i - 1].Item1) / (stops[i].Item1 - stops[i - 1].Item1);
-                    return Color.Lerp(stops[i - 1].Item2, stops[i].Item2, t);
+                    float t = (v - ordered[i - 1].Item1) / (ordered[i].Item1 - ordered[i - 1].Item1);
+                    return Color.Lerp(ordered[i - 1].Item2, ordered[i].Item2, t);
                 }
             }
-            return stops[stops.Length - 1].Item2;
+            return ordered[ordered.Length - 1].Item2;
         }
 
         /// <summary>Soft radial glow: opaque-ish centre fading to transparent.</summary>

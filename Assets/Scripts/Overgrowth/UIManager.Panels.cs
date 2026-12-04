@@ -73,6 +73,84 @@ namespace Overgrowth
             foreach (Transform c in content.transform) Destroy(c.gameObject);
         }
 
+        // ---------- QA diagnostic (temporary, build5 fix pass) ----------
+        /// <summary>Dump the Eco/Achievements scroll-layout chain to the console so the
+        /// empty-panel root cause can be read off directly (content size, child rects,
+        /// mask state, world corners). Temporary diagnostic — remove once fixed.</summary>
+        public void QaDumpPanelLayout()
+        {
+            Canvas.ForceUpdateCanvases();
+            Debug.Log("QADIAG canvas scaleFactor=" + (_canvas != null ? _canvas.scaleFactor.ToString("F2") : "?")
+                + " screen=" + Screen.width + "x" + Screen.height);
+            DumpScrollPanel("Eco", _ecoPanel, _ecoContent, _ecoTab);
+            DumpScrollPanel("Ach", _achPanel, _achContent, -1);
+        }
+
+        private void DumpScrollPanel(string tag, GameObject panel, GameObject content, int tab)
+        {
+            if (panel == null) { Debug.Log("QADIAG " + tag + ": panel null"); return; }
+            var prt = panel.GetComponent<RectTransform>();
+            Debug.Log("QADIAG " + tag + " panel active=" + panel.activeSelf + " tab=" + tab
+                + " rect=" + RectStr(prt));
+            var scrollT = panel.transform.Find("Scroll");
+            if (scrollT == null) { Debug.Log("QADIAG " + tag + ": no Scroll"); return; }
+            var scroll = scrollT.GetComponent<ScrollRect>();
+            Debug.Log("QADIAG " + tag + " scroll rect=" + RectStr(scrollT.GetComponent<RectTransform>())
+                + " vertNorm=" + scroll.verticalNormalizedPosition.ToString("F2")
+                + " viewport=" + (scroll.viewport != null ? RectStr(scroll.viewport) : "null")
+                + " content=" + (scroll.content != null ? RectStr(scroll.content) : "null"));
+            var viewportT = scrollT.Find("Viewport");
+            if (viewportT != null)
+            {
+                var mask = viewportT.GetComponent<Mask>();
+                var vimg = viewportT.GetComponent<Image>();
+                var vcr = viewportT.GetComponent<CanvasRenderer>();
+                Debug.Log("QADIAG " + tag + " viewport mask=" + (mask != null ? ("enabled=" + mask.enabled + " showGraphic=" + mask.showMaskGraphic) : "none")
+                    + " imgColor=" + (vimg != null ? vimg.color.ToString() : "null")
+                    + " canvasRendererCull=" + (vcr != null ? vcr.cull.ToString() : "null"));
+                Vector3[] vc = new Vector3[4];
+                viewportT.GetComponent<RectTransform>().GetWorldCorners(vc);
+                Debug.Log("QADIAG " + tag + " viewport worldCorners BL=" + vc[0] + " TR=" + vc[2]);
+            }
+            if (content == null) { Debug.Log("QADIAG " + tag + ": content null"); return; }
+            var crt = content.GetComponent<RectTransform>();
+            var vlg = content.GetComponent<VerticalLayoutGroup>();
+            var fitter = content.GetComponent<ContentSizeFitter>();
+            Debug.Log("QADIAG " + tag + " content active=" + content.activeSelf
+                + " rect=" + RectStr(crt)
+                + " prefH=" + LayoutUtility.GetPreferredHeight(crt).ToString("F1")
+                + " prefW=" + LayoutUtility.GetPreferredWidth(crt).ToString("F1")
+                + " children=" + content.transform.childCount
+                + " vlg=" + (vlg != null ? ("spacing=" + vlg.spacing + " padT=" + vlg.padding.top + " padB=" + vlg.padding.bottom) : "null")
+                + " fitter=" + (fitter != null ? fitter.verticalFit.ToString() : "null"));
+            int n = 0;
+            foreach (Transform c in content.transform)
+            {
+                if (n >= 8) break;
+                var rt = c.GetComponent<RectTransform>();
+                var img = c.GetComponent<Image>();
+                var le = c.GetComponent<LayoutElement>();
+                string txt = "";
+                var t = c.GetComponentInChildren<Text>();
+                if (t != null) txt = "'" + (t.text.Length > 40 ? t.text.Substring(0, 40) : t.text) + "' a=" + t.color.a.ToString("F2") + " active=" + t.gameObject.activeSelf;
+                Vector3[] wc = new Vector3[4];
+                if (rt != null) rt.GetWorldCorners(wc);
+                Debug.Log("QADIAG " + tag + " child[" + n + "] " + c.gameObject.name
+                    + " active=" + c.gameObject.activeSelf
+                    + " rect=" + (rt != null ? RectStr(rt) : "null")
+                    + " imgA=" + (img != null ? img.color.a.ToString("F2") : "null")
+                    + " prefH=" + (le != null ? le.preferredHeight.ToString("F0") : "null")
+                    + " worldBL=" + wc[0] + " worldTR=" + wc[2] + " text=" + txt);
+                n++;
+            }
+        }
+
+        private static string RectStr(RectTransform rt)
+        {
+            return "pos=" + rt.anchoredPosition + " size=" + rt.rect.size
+                + " anchorMin=" + rt.anchorMin + " anchorMax=" + rt.anchorMax + " pivot=" + rt.pivot;
+        }
+
         private GameObject MakeCard(GameObject content, float height)
         {
             var card = PanelGO(content, "Card", new Color(1, 1, 1, 0.05f));

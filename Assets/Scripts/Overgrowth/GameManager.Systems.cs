@@ -623,6 +623,7 @@ namespace Overgrowth
         public void QaForceOrganism() { OrganismRoll(); }
         public string QaReadDot() => InspectionTarget == null ? "no dot" : string.Format("dot id={0} x={1:F0} y={2:F0}", InspectionTarget.id, InspectionTarget.x, InspectionTarget.y);
         public void QaGiveObs(int n) { Observations += n; if (ui != null) ui.RefreshDynamic(); }
+        public void QaDumpDiag() { if (ui != null) ui.QaDumpPanelLayout(); if (sceneView != null) sceneView.QaDumpScene(); }
         public void QaAddNodes(int n) { for (int i = 0; i < n; i++) CreateNearbyMossNode(); MarkNodesDirty(); if (ui != null) ui.RefreshDynamic(); }
         public void QaDiscoverStrain(string name) { if (Data.StrainById(name) != null) { DiscoverMoss(name); MarkNodesDirty(); if (ui != null) ui.RefreshDynamic(); } }
         public void QaDiscoverOrganism(string id) { DiscoveredOrganisms[id] = DateString(); CompleteGoals(); if (ui != null) ui.RefreshDynamic(); }

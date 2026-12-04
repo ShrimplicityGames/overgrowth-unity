@@ -337,6 +337,50 @@ namespace Overgrowth
             _s3Grass?.SetNight(night);
         }
 
+        // ---------- QA diagnostic (temporary, build5 fix pass) ----------
+        /// <summary>Dump the water texture samples + additive material blend state so
+        /// the lighting fix can be verified at runtime. Temporary diagnostic.</summary>
+        public void QaDumpScene()
+        {
+            if (_waterDayTex != null)
+            {
+                Color top = _waterDayTex.GetPixel(0, _waterDayTex.height - 1);
+                Color mid = _waterDayTex.GetPixel(0, _waterDayTex.height / 2);
+                Color bot = _waterDayTex.GetPixel(0, 0);
+                Debug.Log("QADIAG waterDay top=" + ColStr(top) + " mid=" + ColStr(mid) + " bot=" + ColStr(bot));
+            }
+            if (_waterNightTex != null)
+            {
+                Color top = _waterNightTex.GetPixel(0, _waterNightTex.height - 1);
+                Color bot = _waterNightTex.GetPixel(0, 0);
+                Debug.Log("QADIAG waterNight top=" + ColStr(top) + " bot=" + ColStr(bot));
+            }
+            Debug.Log("QADIAG waterMat tex=" + (_waterMat != null && _waterMat.mainTexture != null ? _waterMat.mainTexture.name : "null")
+                + " queue=" + (_waterMat != null ? _waterMat.renderQueue.ToString() : "?"));
+            DumpMat("sunGlow", _sunGlowMat, _sunGlowGo);
+            DumpMat("ray", _rayMat, null);
+            DumpMat("lightPool", _lightPoolMat, null);
+            DumpMat("bokeh", _bokehMat, _bokeh != null ? _bokeh.gameObject : null);
+            DumpMat("bubble", _bubbleMat, _bubbles != null ? _bubbles.gameObject : null);
+            DumpMat("haze", _hazeMat, null);
+        }
+
+        private static void DumpMat(string name, Material m, GameObject go)
+        {
+            if (m == null) { Debug.Log("QADIAG mat " + name + ": null"); return; }
+            Debug.Log("QADIAG mat " + name + " color=" + ColStr(m.color)
+                + " queue=" + m.renderQueue
+                + " src=" + m.GetInt("_SrcBlend") + " dst=" + m.GetInt("_DstBlend")
+                + " zwrite=" + m.GetInt("_ZWrite")
+                + " tex=" + (m.mainTexture != null ? m.mainTexture.name : "null")
+                + (go != null ? " goActive=" + go.activeSelf : ""));
+        }
+
+        private static string ColStr(Color c)
+        {
+            return "(" + Mathf.RoundToInt(c.r * 255) + "," + Mathf.RoundToInt(c.g * 255) + "," + Mathf.RoundToInt(c.b * 255) + "," + c.a.ToString("F2") + ")";
+        }
+
         // ============================== substrate ==============================
 
         private void BuildPebblesAndTufts(bool night)

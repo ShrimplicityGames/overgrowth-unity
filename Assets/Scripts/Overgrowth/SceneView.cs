@@ -120,6 +120,14 @@ namespace Overgrowth
             if (_parts != null) _parts.Sync(time, gameManager);
         }
 
+        // ---- QA diagnostic (temporary, build5 fix pass) ----
+        public void QaDumpScene()
+        {
+            if (mainCamera != null)
+                Debug.Log("QADIAG camera bg=" + mainCamera.backgroundColor + " ortho=" + mainCamera.orthographicSize + " pos=" + mainCamera.transform.position + " clearFlags=" + mainCamera.clearFlags);
+            if (_parts != null) _parts.QaDumpScene();
+        }
+
         // ---- Moss: 3D tufts conforming to the rock (SPEC §19) ----
         private void SyncNodes()
         {

@@ -222,7 +222,11 @@ namespace Overgrowth
             return mat;
         }
 
-        /// <summary>URP Unlit additive material (god rays, glows, light pool).</summary>
+        /// <summary>URP Unlit additive material (god rays, glows, light pool).
+        /// Blend is (SrcAlpha, One): the fragment's alpha — texture falloff x
+        /// material alpha — scales the added colour. (One, One) ignores alpha
+        /// entirely, so every glow/ray/particle added at full white strength
+        /// and the bokeh rendered as hard white squares.</summary>
         public static Material MakeUnlitAdditive(Texture2D tex, Color colour)
         {
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -231,7 +235,7 @@ namespace Overgrowth
             mat.color = colour;
             mat.SetFloat("_Surface", 1f);
             mat.SetFloat("_Blend", 1f);
-            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
             mat.SetInt("_ZWrite", 0);
             mat.DisableKeyword("_ALPHATEST_ON");
