@@ -14,6 +14,15 @@
 #   license config, it does not activate, and it fails without a serial
 #   or license file present.
 #
+# CLI VERSION IS PINNED (v0.1.77, latest as of Dec 4, 2026): with
+# cliVersion 'latest' the action calls the GitHub API to resolve the
+# latest game-ci/cli tag, and run 47305438177 died in <1s on
+# "Failed to resolve the latest game-ci CLI release: GitHub API returned
+# 403." A pinned tag skips that API call entirely (verified in
+# unity-builder@v6 src/download-cli.ts) — the CLI is fetched straight
+# from raw.githubusercontent.com at the tag. The action.yml itself says
+# to pin for reproducible builds. Update the pin when a newer CLI ships.
+#
 # Required GitHub repo secrets (repo Settings > Secrets and variables >
 # Actions > New repository secret):
 #   UNITY_EMAIL     — Unity account email (shrimplicitygames@gmail.com)
@@ -64,6 +73,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: 6000.0.85f2
+          cliVersion: v0.1.77
           targetPlatform: WebGL
           buildMethod: BuildOvergrowth.BuildWebGL
           customParameters: -buildOutput ./build
