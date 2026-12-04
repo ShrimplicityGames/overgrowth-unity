@@ -47,7 +47,7 @@ namespace Overgrowth
 
             var viewport = PanelGO(scrollGo, "Viewport", new Color(0, 0, 0, 0));
             RT(viewport, 0, 0, 1, 1, 0, 0, 0, 0);
-            viewport.AddComponent<Mask>().showMaskGraphic = false;
+            viewport.AddComponent<RectMask2D>();
             scroll.viewport = viewport.GetComponent<RectTransform>();
 
             content = new GameObject("Content");
@@ -103,9 +103,11 @@ namespace Overgrowth
             if (viewportT != null)
             {
                 var mask = viewportT.GetComponent<Mask>();
+                var rmask = viewportT.GetComponent<RectMask2D>();
                 var vimg = viewportT.GetComponent<Image>();
                 var vcr = viewportT.GetComponent<CanvasRenderer>();
-                Debug.Log("QADIAG " + tag + " viewport mask=" + (mask != null ? ("enabled=" + mask.enabled + " showGraphic=" + mask.showMaskGraphic) : "none")
+                Debug.Log("QADIAG " + tag + " viewport rectMask=" + (rmask != null ? ("enabled=" + rmask.enabled) : "none")
+                    + " mask=" + (mask != null ? ("enabled=" + mask.enabled + " showGraphic=" + mask.showMaskGraphic) : "none")
                     + " imgColor=" + (vimg != null ? vimg.color.ToString() : "null")
                     + " canvasRendererCull=" + (vcr != null ? vcr.cull.ToString() : "null"));
                 Vector3[] vc = new Vector3[4];
