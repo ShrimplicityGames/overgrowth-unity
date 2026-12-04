@@ -1,23 +1,29 @@
 # Overgrowth — Unity WebGL build4 on GitHub Actions.
 #
-# PREPARED Dec 3, 2026 — NOT YET PUSHED. The push is blocked on GitHub write
-# auth (see report to parent): no working PAT exists for Overgrowth work.
-# Do NOT run this workflow until the project is pushed to a repo AND the
-# three repo secrets below are set.
+# ACTIVATION (verified from GameCI source, Dec 4, 2026):
+#   The account holds a Unity Personal license. Unity removed manual
+#   (offline) activation for Personal seats, so no .ulf file can be
+#   produced for this account — UNITY_LICENSE is DEAD and must not be set.
+#   Activation happens online inside the build: unity-builder@v6 shells
+#   out to the game-ci CLI, whose activate step acquires a Personal seat
+#   from the Unity account (UNITY_EMAIL + UNITY_PASSWORD) and returns it
+#   after the build. unity-builder@v4 could NOT do this (its activate.sh
+#   only knew serial + license-server strategies) — that is why run
+#   47293524229 failed with "License activation strategy could not be
+#   determined." Do NOT add a game-ci/unity-activate step: it only VERIFIES
+#   license config, it does not activate, and it fails without a serial
+#   or license file present.
 #
-# Required GitHub repo secrets (set via repo Settings > Secrets and variables):
-#   UNITY_LICENSE   — base64 of the Unity license file. A license file exists
-#                     locally at ~/.config/unity3d/Unity/licenses/
-#                     UnityEntitlementLicense.xml (Unity 6 format). If GameCI
-#                     rejects that format, generate a fresh activation with
-#                     game-ci/unity-activate instead (needs UNITY_EMAIL /
-#                     UNITY_PASSWORD below) and use its .ulf output.
+# Required GitHub repo secrets (repo Settings > Secrets and variables >
+# Actions > New repository secret):
 #   UNITY_EMAIL     — Unity account email (shrimplicitygames@gmail.com)
-#   UNITY_PASSWORD  — Unity account password (from the Secure Vault only;
-#                     NEVER write the value into any file or chat message)
+#   UNITY_PASSWORD  — Unity account password (Eli supplies this; never
+#                     write the value into any file or chat message)
 #
 # Unity version is pinned to the project's exact editor version
-# (ProjectSettings/ProjectVersion.txt: 6000.0.85f2).
+# (ProjectSettings/ProjectVersion.txt: 6000.0.85f2). Note: builder v6
+# ignores the unityVersion input — the CLI detects the version from the
+# project itself; the pin is kept for documentation.
 # Build method: Assets/Editor/BuildOvergrowth.cs :: BuildOvergrowth.BuildWebGL
 # (builds scene Assets/Scenes/Main.unity; reads -buildOutput from the CLI).
 # The custom WebGL template (Assets/WebGLTemplates/Overgrowth, footer removed)
@@ -52,9 +58,8 @@ jobs:
             Library-WebGL-
 
       - name: Build WebGL
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
