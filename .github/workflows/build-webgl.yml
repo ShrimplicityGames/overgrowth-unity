@@ -1,0 +1,72 @@
+# Overgrowth — Unity WebGL build4 on GitHub Actions.
+#
+# PREPARED Dec 3, 2026 — NOT YET PUSHED. The push is blocked on GitHub write
+# auth (see report to parent): no working PAT exists for Overgrowth work.
+# Do NOT run this workflow until the project is pushed to a repo AND the
+# three repo secrets below are set.
+#
+# Required GitHub repo secrets (set via repo Settings > Secrets and variables):
+#   UNITY_LICENSE   — base64 of the Unity license file. A license file exists
+#                     locally at ~/.config/unity3d/Unity/licenses/
+#                     UnityEntitlementLicense.xml (Unity 6 format). If GameCI
+#                     rejects that format, generate a fresh activation with
+#                     game-ci/unity-activate instead (needs UNITY_EMAIL /
+#                     UNITY_PASSWORD below) and use its .ulf output.
+#   UNITY_EMAIL     — Unity account email (shrimplicitygames@gmail.com)
+#   UNITY_PASSWORD  — Unity account password (from the Secure Vault only;
+#                     NEVER write the value into any file or chat message)
+#
+# Unity version is pinned to the project's exact editor version
+# (ProjectSettings/ProjectVersion.txt: 6000.0.85f2).
+# Build method: Assets/Editor/BuildOvergrowth.cs :: BuildOvergrowth.BuildWebGL
+# (builds scene Assets/Scenes/Main.unity; reads -buildOutput from the CLI).
+# The custom WebGL template (Assets/WebGLTemplates/Overgrowth, footer removed)
+# is selected in ProjectSettings, so no template override is needed here.
+# Expected build time on the runner: ~45-60 min (first run: full Library import).
+name: Build Overgrowth WebGL (build4)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/build-webgl.yml'
+
+jobs:
+  build:
+    name: WebGL build4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.85f2
+          targetPlatform: WebGL
+          buildMethod: BuildOvergrowth.BuildWebGL
+          customParameters: -buildOutput ./build
+          versioning: None
+
+      - name: Upload WebGL build
+        uses: actions/upload-artifact@v4
+        with:
+          name: overgrowth-webgl-build4
+          path: build
+          if-no-files-found: error
