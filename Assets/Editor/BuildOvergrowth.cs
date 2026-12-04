@@ -36,6 +36,11 @@ public static class BuildOvergrowth
             EditorApplication.Exit(1);
             return;
         }
+        // game-ci's validateBuild() only passes when the log contains the
+        // literal "Build succeeded!" (or a "# Build results #" section, which
+        // batchmode never prints for this build method). Unity's own verdict
+        // above (result == Succeeded) is authoritative; surface it verbatim.
+        Debug.Log("Build succeeded!");
         Debug.Log("Overgrowth WebGL build succeeded: " + report.summary.outputPath +
                   " (" + report.summary.totalSize + " bytes)");
     }

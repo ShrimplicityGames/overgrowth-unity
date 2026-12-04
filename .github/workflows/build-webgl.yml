@@ -76,7 +76,7 @@ jobs:
           cliVersion: v0.1.77
           targetPlatform: WebGL
           buildMethod: BuildOvergrowth.BuildWebGL
-          customParameters: -buildOutput ./build
+          customParameters: -buildOutput ./build/WebGL
           versioning: None
 
       - name: Upload WebGL build
